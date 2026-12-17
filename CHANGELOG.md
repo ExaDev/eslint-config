@@ -1,3 +1,15 @@
+# [4.1.0](https://github.com/ExaDev/eslint-config/compare/v4.0.0...v4.1.0) (2026-12-17)
+
+
+### Features
+
+* lint turbo inputs, writer outputs and hook invocation ([ed0b8d0](https://github.com/ExaDev/eslint-config/commit/ed0b8d0a086430f7fd2a69807fb4dd0ef440114c)), closes [turbo-scripts-run-throu#turbo](https://github.com/turbo-scripts-run-throu/issues/turbo)
+
+
+### Tests
+
+* specify the turbo inputs, writer outputs and invocation rules ([9354fd4](https://github.com/ExaDev/eslint-config/commit/9354fd4c24a44b2655f1cae9e7aa0205b945d3db))
+
 # [4.0.0](https://github.com/ExaDev/eslint-config/compare/v3.1.2...v4.0.0) (2026-11-26)
 
 
