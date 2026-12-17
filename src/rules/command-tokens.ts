@@ -23,3 +23,13 @@ export function containsTokenRun(haystack: readonly string[], needle: readonly s
 
   return haystack.some((_, start) => needle.every((token, offset) => haystack[start + offset] === token));
 }
+
+/**
+ * The commands a command line chains with `&&`, `||`, `;` and `|`, each as written and trimmed, with empty ones dropped. Quoting is not interpreted, so an operator inside a quoted argument splits it: enough to find the tool a command starts with.
+ */
+export function splitCommands(line: string): readonly string[] {
+  return line
+    .split(/&&|\|\||;|\|/u)
+    .map((part) => part.trim())
+    .filter((part) => part !== '');
+}

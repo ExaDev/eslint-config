@@ -75,12 +75,34 @@ export function runsBoundaries(command: string): boolean {
   return runsScript || containsTokenRun(tokens, ['turbo', 'boundaries']);
 }
 
-/** Stub, replaced when the helpers are implemented. */
-export function packageScriptCalled(): string | undefined {
-  return undefined;
+// Managers that run a script of the package by its bare name (`pnpm lint`, `yarn lint`); npm and bun need `run`, since `npm lint` and `bun lint` name no script.
+function runsBareScript(manager: string): boolean {
+  return manager === 'pnpm' || manager === 'yarn';
 }
 
-/** Stub, replaced when the helpers are implemented. */
-export function runsTurbo(): boolean {
-  return false;
+// A word that may stand before the package manager without changing what it runs: an environment assignment, or a launcher of the manager.
+function isLauncherWord(token: string): boolean {
+  return /^\w+=/u.test(token) || token === 'npx' || token === 'corepack';
+}
+
+/**
+ * The package script a command calls through a package manager: `pnpm lint`, `pnpm run lint`, `yarn lint`, `npm run lint` and `bun run lint`, with the manager's own valueless flags allowed (`pnpm -s lint`) and environment assignments, `npx` or `corepack` before it. Undefined when the command calls none: the word after the manager (or after `run`) is not a key of `scripts` (`pnpm install`, `pnpm exec eslint`, `pnpm --filter web lint`), `npm lint` and `bun lint` (which name no script) or anything else stands before the manager. `tokens` come from `tokenizeCommand`.
+ */
+export function packageScriptCalled(tokens: readonly string[], scripts: ReadonlyMap<string, string>): string | undefined {
+  const managerIndex = tokens.findIndex((token) => PACKAGE_MANAGERS.includes(token));
+  const manager = tokens[managerIndex];
+  if (manager === undefined || !tokens.slice(0, managerIndex).every(isLauncherWord)) return undefined;
+  const afterFlags = skipValuelessFlags(tokens.slice(managerIndex + 1));
+  const explicit = afterFlags[0] === 'run';
+  if (!explicit && !runsBareScript(manager)) return undefined;
+  const [name] = explicit ? skipValuelessFlags(afterFlags.slice(1)) : afterFlags;
+
+  return name !== undefined && scripts.has(name) ? name : undefined;
+}
+
+/**
+ * Whether `command` invokes the turbo binary, however it is launched (`turbo run lint`, `pnpm turbo lint`, `pnpm exec turbo lint`, `./node_modules/.bin/turbo run lint`), in any command it chains. A word that merely contains the name (`turborepo`, `--turbo-mode`) does not count.
+ */
+export function runsTurbo(command: string): boolean {
+  return tokenizeCommand(command).some(isTurboBinary);
 }

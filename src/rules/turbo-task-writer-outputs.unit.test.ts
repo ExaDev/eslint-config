@@ -36,11 +36,12 @@ const rule = createTurboTaskWriterOutputsRule({ fs: single });
 const workspaceRule = createTurboTaskWriterOutputsRule({ fs: workspace });
 const ruleTester = new RuleTester({ language: 'json/jsonc', languageOptions: { allowTrailingCommas: true }, plugins: { json } });
 
-function turbo(tasks: Readonly<Record<string, unknown>>): string {
-  return JSON.stringify({ tasks }, null, 2);
+function turbo(tasks: Readonly<Record<string, unknown>>, extra: Readonly<Record<string, unknown>> = {}): string {
+  return JSON.stringify({ ...extra, tasks }, null, 2);
 }
 
 const ROOT = '/repo/turbo.json';
+const EXTENDS = { extends: ['//'] };
 const WEB = '/repo/packages/web/turbo.json';
 const on = [{ requireWriterOutputs: true }];
 const emptyOutputs = { outputs: [] };
@@ -106,13 +107,13 @@ ruleTester.run('turbo-task-writer-outputs in a workspace', workspaceRule, {
   valid: [
     { code: turbo({ lint: emptyOutputs }), filename: ROOT, options: on },
     // The package entry inherits the root's outputs, so there is nothing of its own to report.
-    { code: turbo({ build: { dependsOn: ['^build'] } }), filename: WEB, options: on },
-    { code: turbo({ lint: emptyOutputs }), filename: WEB, options: on },
+    { code: turbo({ build: { dependsOn: ['^build'] } }, EXTENDS), filename: WEB, options: on },
+    { code: turbo({ lint: emptyOutputs }, EXTENDS), filename: WEB, options: on },
   ],
   invalid: [
     // The task is implemented by the workspace members, not the root package.
     { code: turbo({ build: emptyOutputs }), filename: ROOT, options: on, errors: [{ messageId: 'writerWithoutOutputs', data: { task: 'build', command: 'tsup src/index.ts' } }] },
-    { code: turbo({ build: emptyOutputs }), filename: WEB, options: on, errors: [{ messageId: 'writerWithoutOutputs', data: { task: 'build', command: 'tsup src/index.ts' } }] },
+    { code: turbo({ build: emptyOutputs }, EXTENDS), filename: WEB, options: on, errors: [{ messageId: 'writerWithoutOutputs', data: { task: 'build', command: 'tsup src/index.ts' } }] },
     { code: turbo({ 'web#build': emptyOutputs }), filename: ROOT, options: on, errors: [{ messageId: 'writerWithoutOutputs', data: { task: 'web#build', command: 'tsup src/index.ts' } }] },
   ],
 });

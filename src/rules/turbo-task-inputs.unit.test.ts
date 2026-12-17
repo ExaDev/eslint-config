@@ -19,6 +19,7 @@ function turbo(tasks: Readonly<Record<string, unknown>>, extra: Readonly<Record<
 }
 
 const ROOT = '/repo/turbo.json';
+const EXTENDS = { extends: ['//'] };
 const WEB = '/repo/packages/web/turbo.json';
 const on = [{ requireInputs: true }];
 const FIRST_TASK_LINE = 3;
@@ -51,8 +52,8 @@ ruleTester.run('turbo-task-inputs', rule, {
     { code: turbo({ build: {}, lint: { inputs: [] } }), filename: ROOT },
     { code: turbo({ build: {} }), filename: ROOT, options: [{ requireInputs: false }] },
     // A package task inherits the root's inputs, and one that has none is reported at the root only.
-    { code: turbo({ _test: { outputs: [] } }), filename: WEB, options: on },
-    { code: turbo({ _lint: { outputs: [] } }), filename: WEB, options: on },
+    { code: turbo({ _test: { outputs: [] } }, EXTENDS), filename: WEB, options: on },
+    { code: turbo({ _lint: { outputs: [] } }, EXTENDS), filename: WEB, options: on },
     { code: '{\n  // tasks\n  "tasks": {"build": {"inputs": ["src/**"],},},\n}', filename: ROOT, options: on },
     { code: '{}', filename: ROOT, options: on },
   ],
@@ -70,8 +71,8 @@ ruleTester.run('turbo-task-inputs', rule, {
       ],
     },
     // An override that replaces the root's inputs with an empty list is reported on the override.
-    { code: turbo({ _test: { inputs: [] } }), filename: WEB, options: on, errors: [{ messageId: 'emptyInputs', data: { task: '_test' } }] },
+    { code: turbo({ _test: { inputs: [] } }, EXTENDS), filename: WEB, options: on, errors: [{ messageId: 'emptyInputs', data: { task: '_test' } }] },
     // A package task of its own, with no root entry of that name.
-    { code: turbo({ _local: {} }), filename: WEB, options: on, errors: [{ messageId: 'missingInputs', data: { task: '_local' } }] },
+    { code: turbo({ _local: {} }, EXTENDS), filename: WEB, options: on, errors: [{ messageId: 'missingInputs', data: { task: '_local' } }] },
   ],
 });

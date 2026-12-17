@@ -33,6 +33,12 @@ describe('commandLines', () => {
     ]);
   });
 
+  it('ends a block at the next key of the same step, which sits after the dash', () => {
+    const text = ['steps:', '  - run: |', '      pnpm a', '    name: sibling', '    env: x'].join('\n');
+
+    expect(commandLines({ path: '.github/workflows/x.yml', text }).map((line) => line.text)).toEqual(['pnpm a']);
+  });
+
   it('reads nothing from a workflow with no run value', () => {
     expect(commandLines({ path: '.github/workflows/x.yml', text: 'name: x\non: push\n' })).toEqual([]);
   });
