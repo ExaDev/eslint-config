@@ -8,7 +8,7 @@ import { listTurboPackages } from './turbo-workspace';
 const TOOL_CONFIGS: ReadonlyMap<string, readonly string[]> = new Map(Object.entries(DEFAULT_TOOL_CONFIGS));
 
 function task(fields: Partial<TurboTask> = {}): TurboTask {
-  return { dependsOn: [], with: [], cache: undefined, persistent: undefined, hasOutputs: false, inputs: undefined, keys: [], ...fields };
+  return { dependsOn: [], with: [], cache: undefined, persistent: undefined, hasOutputs: false, outputs: undefined, inputs: undefined, keys: [], ...fields };
 }
 
 describe('constants', () => {

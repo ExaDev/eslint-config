@@ -74,3 +74,13 @@ export function runsBoundaries(command: string): boolean {
 
   return runsScript || containsTokenRun(tokens, ['turbo', 'boundaries']);
 }
+
+/** Stub, replaced when the helpers are implemented. */
+export function packageScriptCalled(): string | undefined {
+  return undefined;
+}
+
+/** Stub, replaced when the helpers are implemented. */
+export function runsTurbo(): boolean {
+  return false;
+}

@@ -19,7 +19,7 @@ describe('defaults', () => {
 
 describe('turboOptionsSchema', () => {
   it('accepts exactly the keys the reader accepts', () => {
-    expect(Object.keys(turboOptionsSchema.properties)).toEqual(['root', 'packages', 'prefix', 'delegate', 'exemptTasks', 'requireEmptyOutputs', 'fixFlags', 'toolConfigs', 'taskGraph', 'hygiene', 'boundaries']);
+    expect(Object.keys(turboOptionsSchema.properties)).toEqual(['root', 'packages', 'prefix', 'delegate', 'exemptTasks', 'requireEmptyOutputs', 'fixFlags', 'requireInputs', 'requireMatchingInputs', 'requireWriterOutputs', 'writerTasks', 'requireTurboInvocation', 'bareScripts', 'toolConfigs', 'taskGraph', 'hygiene', 'boundaries']);
     expect(Object.keys(turboOptionsSchema.properties.boundaries.properties)).toEqual(['aggregateScript', 'groups', 'allowIgnore']);
     expect(Object.keys(turboOptionsSchema.properties.hygiene.properties)).toEqual(['schemaHosts', 'requireCiPassThrough', 'aggregateTask']);
     expect(Object.keys(turboOptionsSchema.properties.hygiene.properties.aggregateTask.properties)).toEqual(['name', 'includes']);
@@ -47,6 +47,12 @@ describe('readTurboOptions', () => {
       exemptTasks: ['//#depcheck'],
       requireEmptyOutputs: true,
       fixFlags: ['--fix'],
+      requireInputs: true,
+      requireMatchingInputs: true,
+      requireWriterOutputs: true,
+      writerTasks: { generate: 'writes from inside a script' },
+      requireTurboInvocation: true,
+      bareScripts: { commitlint: 'reads the commit range' },
       toolConfigs: { eslint: ['eslint.config.*', '.eslintrc.*'], stylelint: [], tsc: ['tsconfig.base.json'] },
       taskGraph: [{ task: '_build', dependsOn: ['_typecheck', '^_build'] }, { task: 'web#_build', dependsOn: ['gen'] }],
       hygiene: { schemaHosts: ['turborepo.dev'], requireCiPassThrough: true, aggregateTask: { name: '_prepush', includes: ['_lint', '_test'] } },
@@ -229,5 +235,35 @@ describe('turboOptionsSchema', () => {
   it('accepts a named tool and rejects one with an empty command word', () => {
     expect(verifyWith({ toolConfigs: { eslint: ['eslint.config.*'] } })).toEqual([]);
     expect(() => verifyWith({ toolConfigs: { '': ['x'] } })).toThrow(/property name '' is invalid/u);
+  });
+});
+
+describe('the inputs, outputs and invocation options', () => {
+  it.each(['requireInputs', 'requireMatchingInputs', 'requireWriterOutputs', 'requireTurboInvocation'])('%s must be a boolean', (key) => {
+    expect(() => readTurboOptions({ [key]: 'yes' })).toThrow(`${PREFIX}"${key}" must be a boolean.`);
+  });
+
+  it.each(['writerTasks', 'bareScripts'])('%s must map each name to a non-empty reason', (key) => {
+    expect(() => readTurboOptions({ [key]: ['a'] })).toThrow(`${PREFIX}"${key}" must be an object mapping a name to the reason it is listed.`);
+    expect(() => readTurboOptions({ [key]: { '': 'why' } })).toThrow(`${PREFIX}"${key}" must not list an empty name.`);
+    expect(() => readTurboOptions({ [key]: { generate: '' } })).toThrow(`${PREFIX}"${key}.generate" must be a non-empty string.`);
+  });
+
+  it('are all off by default, and the lists resolve to the names they hold', () => {
+    const defaults = resolveTurboOptions({});
+    expect([defaults.requireInputs, defaults.requireMatchingInputs, defaults.requireWriterOutputs, defaults.requireTurboInvocation]).toEqual([false, false, false, false]);
+    expect([...defaults.writerTasks, ...defaults.bareScripts]).toEqual([]);
+    const set = resolveTurboOptions({ requireInputs: true, writerTasks: { generate: 'r' }, bareScripts: { commitlint: 'r' } });
+    expect(set.requireInputs).toBe(true);
+    expect([...set.writerTasks]).toEqual(['generate']);
+    expect([...set.bareScripts]).toEqual(['commitlint']);
+  });
+
+  it('are rejected by the rule schema when mistyped', () => {
+    const verifyWith = (options: unknown) =>
+      new Linter().verify('', [{ plugins: { t: { rules: { r: { meta: { schema: [turboOptionsSchema] }, create: () => ({}) } } } }, rules: { 't/r': ['error', options] } }]);
+    expect(verifyWith({ requireInputs: true, writerTasks: { generate: 'reason' } })).toEqual([]);
+    expect(verifyWith({ requireInputs: 'yes' })).toHaveLength(1);
+    expect(verifyWith({ bareScripts: { commitlint: 1 } })).toHaveLength(1);
   });
 });

@@ -65,10 +65,14 @@ import turboJsonHygiene from './rules/turbo-json-hygiene';
 import turboPackageTags from './rules/turbo-package-tags';
 import turboScriptConvention from './rules/turbo-script-convention';
 import turboScriptHasTask from './rules/turbo-script-has-task';
+import turboScriptsRunThroughTurbo from './rules/turbo-scripts-run-through-turbo';
 import turboTaskConfigInputs from './rules/turbo-task-config-inputs';
 import turboTaskGraph from './rules/turbo-task-graph';
 import turboTaskHasScript from './rules/turbo-task-has-script';
+import turboTaskInputs from './rules/turbo-task-inputs';
+import turboTaskInputsMatchFiles from './rules/turbo-task-inputs-match-files';
 import turboTaskOutputs from './rules/turbo-task-outputs';
+import turboTaskWriterOutputs from './rules/turbo-task-writer-outputs';
 import vitestConfig from './rules/vitest-config';
 import vitestCoverageConfig from './rules/vitest-coverage-config';
 
@@ -146,10 +150,14 @@ const plugin: TSESLint.FlatConfig.Plugin = {
     'turbo-package-tags': turboPackageTags,
     'turbo-script-convention': turboScriptConvention,
     'turbo-script-has-task': turboScriptHasTask,
+    'turbo-scripts-run-through-turbo': turboScriptsRunThroughTurbo,
     'turbo-task-config-inputs': turboTaskConfigInputs,
     'turbo-task-graph': turboTaskGraph,
     'turbo-task-has-script': turboTaskHasScript,
+    'turbo-task-inputs': turboTaskInputs,
+    'turbo-task-inputs-match-files': turboTaskInputsMatchFiles,
     'turbo-task-outputs': turboTaskOutputs,
+    'turbo-task-writer-outputs': turboTaskWriterOutputs,
     'vitest-config': vitestConfig,
     'vitest-coverage-config': vitestCoverageConfig,
   },

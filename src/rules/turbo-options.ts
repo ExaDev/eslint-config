@@ -79,6 +79,18 @@ export interface TurboOptions {
   readonly toolConfigs?: Readonly<Record<string, readonly string[]>>;
   // Dependency edges that tasks must have. Nothing is required by default, since which graph is right is a per-repository policy.
   readonly taskGraph?: readonly TaskGraphRequirement[];
+  // Require every cached task to declare the files it reads in `inputs`, so an edit elsewhere does not rerun it. Off by default.
+  readonly requireInputs?: boolean;
+  // Require every `inputs` glob of a task to match a file git tracks, so a renamed directory cannot leave an entry that hashes nothing. Off by default, and the only turbo option that reads `git ls-files`.
+  readonly requireMatchingInputs?: boolean;
+  // Require a task whose script visibly writes files to list them under a non-empty `outputs`. Off by default.
+  readonly requireWriterOutputs?: boolean;
+  // With `requireWriterOutputs`: tasks whose scripts write from inside a program the command line does not reveal, each with the reason. A task listed here that states `outputs: []` is reported.
+  readonly writerTasks?: Readonly<Record<string, string>>;
+  // Require the scripts a husky hook or a workflow runs through a package manager to reach turbo, so the hook and CI share one cache. Off by default.
+  readonly requireTurboInvocation?: boolean;
+  // With `requireTurboInvocation`: scripts that may run without turbo, each with the reason. A script listed here that no hook or workflow runs is reported, so the list cannot go stale.
+  readonly bareScripts?: Readonly<Record<string, string>>;
   readonly hygiene?: TurboHygieneOptions;
   readonly boundaries?: TurboBoundariesOptions;
 }
@@ -103,6 +115,12 @@ export const turboOptionsSchema = {
     exemptTasks: stringList,
     requireEmptyOutputs: { type: 'boolean' },
     fixFlags: { type: 'array', items: nonEmptyString, minItems: 1 },
+    requireInputs: { type: 'boolean' },
+    requireMatchingInputs: { type: 'boolean' },
+    requireWriterOutputs: { type: 'boolean' },
+    writerTasks: { type: 'object', propertyNames: nonEmptyString, additionalProperties: nonEmptyString },
+    requireTurboInvocation: { type: 'boolean' },
+    bareScripts: { type: 'object', propertyNames: nonEmptyString, additionalProperties: nonEmptyString },
     toolConfigs: { type: 'object', propertyNames: nonEmptyString, additionalProperties: { type: 'array', items: nonEmptyString, uniqueItems: true } },
     taskGraph: {
       type: 'array',
@@ -146,7 +164,7 @@ export const turboOptionsSchema = {
   additionalProperties: false,
 } as const;
 
-const TOP_LEVEL_KEYS = ['root', 'packages', 'prefix', 'delegate', 'exemptTasks', 'requireEmptyOutputs', 'fixFlags', 'toolConfigs', 'taskGraph', 'hygiene', 'boundaries'] as const;
+const TOP_LEVEL_KEYS = ['root', 'packages', 'prefix', 'delegate', 'exemptTasks', 'requireEmptyOutputs', 'fixFlags', 'requireInputs', 'requireMatchingInputs', 'requireWriterOutputs', 'writerTasks', 'requireTurboInvocation', 'bareScripts', 'toolConfigs', 'taskGraph', 'hygiene', 'boundaries'] as const;
 const TASK_GRAPH_KEYS = ['task', 'dependsOn'] as const;
 const HYGIENE_KEYS = ['schemaHosts', 'requireCiPassThrough', 'aggregateTask'] as const;
 const AGGREGATE_TASK_KEYS = ['name', 'includes'] as const;
@@ -233,6 +251,19 @@ function readToolConfigs(value: unknown): Readonly<Record<string, readonly strin
   );
 }
 
+// A map from a name to the reason it is exempt: the reason is required so an exemption explains itself where it is configured.
+function readReasons(value: unknown, optionName: string): Readonly<Record<string, string>> {
+  if (!isRecord(value)) fail(optionName, 'must be an object mapping a name to the reason it is listed.');
+
+  return Object.fromEntries(
+    Object.entries(value).map(([name, reason]) => {
+      if (name === '') fail(optionName, 'must not list an empty name.');
+
+      return [name, readNonEmptyString(reason, `${optionName}.${name}`)];
+    }),
+  );
+}
+
 function readNonEmptyList(value: unknown, optionName: string): readonly string[] {
   const list = readStringList(value, optionName);
   if (list.length === 0) fail(optionName, 'must name at least one entry.');
@@ -297,6 +328,7 @@ export function readTurboOptions(options: unknown): TurboOptions {
   if (options === undefined) return {};
   const entry = readEntry(options, 'turbo options', TOP_LEVEL_KEYS);
   const { root, packages, prefix, delegate, exemptTasks, requireEmptyOutputs, fixFlags, toolConfigs, taskGraph, hygiene, boundaries } = entry;
+  const { requireInputs, requireMatchingInputs, requireWriterOutputs, writerTasks, requireTurboInvocation, bareScripts } = entry;
   const fixFlagList = fixFlags === undefined ? undefined : readStringList(fixFlags, 'fixFlags');
   if (fixFlagList?.length === 0) fail('fixFlags', 'must name at least one flag.');
 
@@ -308,6 +340,12 @@ export function readTurboOptions(options: unknown): TurboOptions {
     ...(exemptTasks !== undefined && { exemptTasks: readStringList(exemptTasks, 'exemptTasks') }),
     ...(requireEmptyOutputs !== undefined && { requireEmptyOutputs: readBoolean(requireEmptyOutputs, 'requireEmptyOutputs') }),
     ...(fixFlagList !== undefined && { fixFlags: fixFlagList }),
+    ...(requireInputs !== undefined && { requireInputs: readBoolean(requireInputs, 'requireInputs') }),
+    ...(requireMatchingInputs !== undefined && { requireMatchingInputs: readBoolean(requireMatchingInputs, 'requireMatchingInputs') }),
+    ...(requireWriterOutputs !== undefined && { requireWriterOutputs: readBoolean(requireWriterOutputs, 'requireWriterOutputs') }),
+    ...(writerTasks !== undefined && { writerTasks: readReasons(writerTasks, 'writerTasks') }),
+    ...(requireTurboInvocation !== undefined && { requireTurboInvocation: readBoolean(requireTurboInvocation, 'requireTurboInvocation') }),
+    ...(bareScripts !== undefined && { bareScripts: readReasons(bareScripts, 'bareScripts') }),
     ...(toolConfigs !== undefined && { toolConfigs: readToolConfigs(toolConfigs) }),
     ...(taskGraph !== undefined && { taskGraph: readTaskGraph(taskGraph) }),
     ...(hygiene !== undefined && { hygiene: readHygiene(hygiene) }),
@@ -324,6 +362,12 @@ export interface ResolvedTurboOptions {
   readonly exemptTasks: ReadonlySet<string>;
   readonly requireEmptyOutputs: boolean;
   readonly fixFlags: readonly string[];
+  readonly requireInputs: boolean;
+  readonly requireMatchingInputs: boolean;
+  readonly requireWriterOutputs: boolean;
+  readonly writerTasks: ReadonlySet<string>;
+  readonly requireTurboInvocation: boolean;
+  readonly bareScripts: ReadonlySet<string>;
   // The defaults with the given entries laid over them, and the tools given an empty list removed.
   readonly toolConfigs: ReadonlyMap<string, readonly string[]>;
   readonly taskGraph: readonly TaskGraphRequirement[];
@@ -342,6 +386,12 @@ export function resolveTurboOptions(options: TurboOptions): ResolvedTurboOptions
     exemptTasks: new Set(options.exemptTasks),
     requireEmptyOutputs: options.requireEmptyOutputs ?? false,
     fixFlags: options.fixFlags ?? DEFAULT_FIX_FLAGS,
+    requireInputs: options.requireInputs ?? false,
+    requireMatchingInputs: options.requireMatchingInputs ?? false,
+    requireWriterOutputs: options.requireWriterOutputs ?? false,
+    writerTasks: new Set(Object.keys(options.writerTasks ?? {})),
+    requireTurboInvocation: options.requireTurboInvocation ?? false,
+    bareScripts: new Set(Object.keys(options.bareScripts ?? {})),
     toolConfigs: new Map(Object.entries({ ...DEFAULT_TOOL_CONFIGS, ...options.toolConfigs }).filter(([, globs]) => globs.length > 0)),
     taskGraph: options.taskGraph ?? [],
     schemaHosts: options.hygiene?.schemaHosts ?? DEFAULT_SCHEMA_HOSTS,

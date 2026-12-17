@@ -17,7 +17,7 @@ import {
 } from './turbo-json';
 
 function task(fields: Partial<TurboTask> = {}): TurboTask {
-  return { dependsOn: [], with: [], cache: undefined, persistent: undefined, hasOutputs: false, inputs: undefined, keys: [], ...fields };
+  return { dependsOn: [], with: [], cache: undefined, persistent: undefined, hasOutputs: false, outputs: undefined, inputs: undefined, keys: [], ...fields };
 }
 
 function config(fields: Partial<TurboJson> = {}): TurboJson {
@@ -44,13 +44,26 @@ describe('readTurboJson', () => {
       cache: false,
       persistent: true,
       hasOutputs: true,
+      outputs: [],
       inputs: ['src/**'],
       keys: ['dependsOn', 'with', 'cache', 'persistent', 'outputs', 'inputs'],
     });
   });
 
   it('reads an empty task as defaults', () => {
-    expect(read({ tasks: { build: {} } }).tasks.get('build')).toEqual({ dependsOn: [], with: [], cache: undefined, persistent: undefined, hasOutputs: false, inputs: undefined, keys: [] });
+    expect(read({ tasks: { build: {} } }).tasks.get('build')).toEqual({ dependsOn: [], with: [], cache: undefined, persistent: undefined, hasOutputs: false, outputs: undefined, inputs: undefined, keys: [] });
+  });
+
+  it('tells an empty outputs list from an absent one', () => {
+    const { tasks } = read({ tasks: { empty: { outputs: [] }, listed: { outputs: ['dist/**'] }, absent: {} } });
+    expect([tasks.get('empty')?.outputs, tasks.get('listed')?.outputs, tasks.get('absent')?.outputs]).toEqual([[], ['dist/**'], undefined]);
+  });
+
+  it('merges outputs like the other lists: an override replaces, $TURBO_EXTENDS$ keeps the base', () => {
+    const base = task({ outputs: ['a'], hasOutputs: true, keys: ['outputs'] });
+    expect(mergeTask(base, task({ outputs: ['b'], hasOutputs: true, keys: ['outputs'] })).outputs).toEqual(['b']);
+    expect(mergeTask(base, task({ outputs: [TURBO_EXTENDS, 'b'], hasOutputs: true, keys: ['outputs'] })).outputs).toEqual(['a', 'b']);
+    expect(mergeTask(base, task()).outputs).toEqual(['a']);
   });
 
   it('does not count outputs: null as declaring outputs', () => {
@@ -245,6 +258,7 @@ describe('mergeTask', () => {
       cache: false,
       persistent: false,
       hasOutputs: true,
+      outputs: undefined,
       inputs: undefined,
       keys: ['dependsOn', 'with', 'cache', 'persistent', 'outputs'],
     });
