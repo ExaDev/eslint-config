@@ -10,6 +10,8 @@ import type { WorkspaceFs } from './workspace-fs';
  */
 export interface TurboRuleDeps {
   readonly fs?: WorkspaceFs;
+  // The paths git tracks under a directory, relative to it; the default runs `git ls-files`. Only `turbo-task-inputs-match-files` reads it.
+  readonly trackedFiles?: (root: string) => readonly string[];
 }
 
 /** A `package.json` being linted, placed within the turbo repository it belongs to. */

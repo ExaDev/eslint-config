@@ -23,6 +23,8 @@ export interface TurboTask {
   readonly cache: boolean | undefined;
   readonly persistent: boolean | undefined;
   readonly hasOutputs: boolean;
+  // The `outputs` list the entry sets; undefined when it sets none or sets null, so `[]` (declared empty) is told from absent.
+  readonly outputs: readonly string[] | undefined;
   // Undefined when the entry does not set it, which turbo reads as the package's own files (`$TURBO_DEFAULT$`).
   readonly inputs: readonly string[] | undefined;
   readonly keys: readonly string[];
@@ -80,6 +82,7 @@ function readTask(value: unknown, source: string, key: string): TurboTask {
     cache: optionalBoolean(value['cache'], source, `"cache" of ${at}`),
     persistent: optionalBoolean(value['persistent'], source, `"persistent" of ${at}`),
     hasOutputs: declaresOutputs(value['outputs'], source, `"outputs" of ${at}`),
+    outputs: Array.isArray(value['outputs']) ? stringArray(value['outputs'], source, `"outputs" of ${at}`) : undefined,
     inputs: 'inputs' in value ? stringArray(value['inputs'], source, `"inputs" of ${at}`) : undefined,
     keys: Object.keys(value),
   };
@@ -187,6 +190,7 @@ export function mergeTask(base: TurboTask | undefined, override: TurboTask): Tur
     cache: override.cache ?? base.cache,
     persistent: override.persistent ?? base.persistent,
     hasOutputs: override.hasOutputs || base.hasOutputs,
+    outputs: override.outputs === undefined ? base.outputs : mergeList(base.outputs ?? [], override.outputs),
     inputs: override.inputs === undefined ? base.inputs : mergeList(base.inputs ?? [], override.inputs),
     keys: [...new Set([...base.keys, ...override.keys])],
   };

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { delegatesTo, invokedTurboWords, runsBoundaries } from './turbo-commands';
+import { tokenizeCommand } from './command-tokens';
+import { delegatesTo, invokedTurboWords, packageScriptCalled, runsBoundaries, runsTurbo } from './turbo-commands';
 
 describe('delegatesTo', () => {
   it.each([
@@ -121,5 +122,56 @@ describe('runsBoundaries', () => {
     ['', false],
   ] as const)('reads %j as %s', (command, expected) => {
     expect(runsBoundaries(command)).toBe(expected);
+  });
+});
+
+describe('packageScriptCalled', () => {
+  const scripts = new Map([
+    ['lint', 'eslint .'],
+    ['check:prose', 'x'],
+  ]);
+  const called = (command: string) => packageScriptCalled(tokenizeCommand(command), scripts);
+
+  it.each([
+    ['pnpm lint', 'lint'],
+    ['pnpm run lint --fix', 'lint'],
+    ['pnpm -s lint', 'lint'],
+    ['pnpm run -s check:prose', 'check:prose'],
+    ['yarn lint', 'lint'],
+    ['yarn run lint', 'lint'],
+    ['npm run lint', 'lint'],
+    ['bun run lint', 'lint'],
+    ['npx pnpm run lint', 'lint'],
+    ['CI=1 pnpm lint', 'lint'],
+    ['corepack pnpm lint', 'lint'],
+    ['npm lint', undefined],
+    ['bun lint', undefined],
+    ['pnpm install', undefined],
+    ['pnpm exec lint', undefined],
+    ['pnpm turbo run lint', undefined],
+    ['pnpm --filter web lint', undefined],
+    ['pnpm', undefined],
+    ['echo pnpm lint', undefined],
+    ['eslint .', undefined],
+    ['', undefined],
+  ])('%s', (command, expected) => {
+    expect(called(command)).toBe(expected);
+  });
+});
+
+describe('runsTurbo', () => {
+  it.each([
+    ['turbo run _lint', true],
+    ['pnpm turbo run lint check', true],
+    ['pnpm exec turbo lint', true],
+    ['./node_modules/.bin/turbo run lint', true],
+    ['tsc && turbo run _lint', true],
+    ['turbo', true],
+    ['pnpm lint', false],
+    ['eslint --turbo-mode .', false],
+    ['echo turborepo', false],
+    ['', false],
+  ])('%s', (command, expected) => {
+    expect(runsTurbo(command)).toBe(expected);
   });
 });

@@ -4,7 +4,7 @@ import type { TurboJson, TurboTask } from './turbo-json';
 import type { TurboPackage } from './turbo-workspace';
 
 function task(fields: Partial<TurboTask> = {}): TurboTask {
-  return { dependsOn: [], with: [], cache: undefined, persistent: undefined, hasOutputs: false, inputs: undefined, keys: [], ...fields };
+  return { dependsOn: [], with: [], cache: undefined, persistent: undefined, hasOutputs: false, outputs: undefined, inputs: undefined, keys: [], ...fields };
 }
 
 function turbo(fields: Partial<TurboJson> = {}): TurboJson {
