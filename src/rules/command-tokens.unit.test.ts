@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { containsTokenRun, tokenizeCommand } from './command-tokens';
+import { containsTokenRun, splitCommands, tokenizeCommand } from './command-tokens';
 
 describe('tokenizeCommand', () => {
   it('splits on runs of whitespace and drops empty tokens', () => {
@@ -78,5 +78,16 @@ describe('containsTokenRun', () => {
 
   it('finds nothing in an empty haystack', () => {
     expect(containsTokenRun([], ['a'])).toBe(false);
+  });
+});
+
+describe('splitCommands', () => {
+  it('splits a line at every chaining operator, keeping each command as written', () => {
+    expect(splitCommands('a x && b "y z" || c; d | e')).toEqual(['a x', 'b "y z"', 'c', 'd', 'e']);
+  });
+
+  it('drops empty commands and returns none for a blank line', () => {
+    expect(splitCommands(' a ;; b && ')).toEqual(['a', 'b']);
+    expect(splitCommands('  ')).toEqual([]);
   });
 });

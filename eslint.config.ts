@@ -22,7 +22,13 @@ export default defineConfig(
   ...exadevConfig({
     react: false,
     nextjs: false,
-    turbo: { taskGraph: [{ task: '_test:mutation', dependsOn: ['_build'] }] },
+    turbo: {
+      taskGraph: [{ task: '_test:mutation', dependsOn: ['_build'] }],
+      requireInputs: true,
+      requireMatchingInputs: true,
+      requireWriterOutputs: true,
+      requireTurboInvocation: true,
+    },
     // The tooling this package ships under: publint and attw before publishing, husky wired from prepare, and the test runner and mutation configs held to their tool config rules. vitest-coverage-config is not applied: coverage here is a report, and the gate is the mutation break threshold. The root section is off because this repository has no knip or syncpack configuration.
     toolingWiring: { root: false },
   }),

@@ -36,11 +36,12 @@ const rule = createTurboTaskInputsMatchFilesRule({
 });
 const ruleTester = new RuleTester({ language: 'json/jsonc', languageOptions: { allowTrailingCommas: true }, plugins: { json } });
 
-function turbo(tasks: Readonly<Record<string, unknown>>): string {
-  return JSON.stringify({ tasks }, null, 2);
+function turbo(tasks: Readonly<Record<string, unknown>>, extra: Readonly<Record<string, unknown>> = {}): string {
+  return JSON.stringify({ ...extra, tasks }, null, 2);
 }
 
 const ROOT = '/repo/turbo.json';
+const EXTENDS = { extends: ['//'] };
 const WEB = '/repo/packages/web/turbo.json';
 const on = [{ requireMatchingInputs: true }];
 
@@ -77,7 +78,7 @@ ruleTester.run('turbo-task-inputs-match-files', rule, {
     { code: turbo({ _lint: { inputs: ['$TURBO_DEFAULT$', '!src/gone/**', '$TURBO_EXTENDS$', '!never/**'] } }), filename: ROOT, options: on },
     { code: turbo({ _lint: {}, _unscripted: { inputs: ['nothing/**'] } }), filename: ROOT, options: on },
     // In a package, the glob is relative to that package.
-    { code: turbo({ _build: { inputs: ['src/**'] } }), filename: WEB, options: on },
+    { code: turbo({ _build: { inputs: ['src/**'] } }, EXTENDS), filename: WEB, options: on },
     // Nothing is checked until the option is given.
     { code: turbo({ _lint: { inputs: ['missing/**'] } }), filename: ROOT },
     { code: '{}', filename: ROOT, options: on },
@@ -99,7 +100,7 @@ ruleTester.run('turbo-task-inputs-match-files', rule, {
       ],
     },
     // A package turbo.json is checked against its own package only.
-    { code: turbo({ _build: { inputs: ['lib/**'] } }), filename: WEB, options: on, errors: [{ messageId: 'deadGlob', data: { glob: 'lib/**', task: '_build' } }] },
+    { code: turbo({ _build: { inputs: ['lib/**'] } }, EXTENDS), filename: WEB, options: on, errors: [{ messageId: 'deadGlob', data: { glob: 'lib/**', task: '_build' } }] },
     // A negation does not subtract from what a positive glob matches.
     { code: turbo({ _lint: { inputs: ['!src/**', 'gone/**'] } }), filename: ROOT, options: on, errors: [{ messageId: 'deadGlob', data: { glob: 'gone/**', task: '_lint' } }] },
   ],

@@ -130,7 +130,7 @@
     "_lint:fix": "eslint . --fix --cache --max-warnings 0",
     "_test": "vitest run",
     "_test:mutation": "stryker run stryker.config.ts",
-    "_typecheck": "tsc -p tsconfig.json",
+    "_typecheck": "tsc --noEmit -p tsconfig.json",
     "build": "turbo run _build",
     "lint": "turbo run _lint",
     "lint:fix": "turbo run _lint:fix",

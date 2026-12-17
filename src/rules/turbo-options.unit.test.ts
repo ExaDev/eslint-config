@@ -75,7 +75,7 @@ describe('readTurboOptions', () => {
 
   it('lists the accepted keys in the message', () => {
     expect(() => readTurboOptions('x')).toThrow(
-      `${PREFIX}"turbo options" must be an object with only the keys "root", "packages", "prefix", "delegate", "exemptTasks", "requireEmptyOutputs", "fixFlags", "toolConfigs", "taskGraph", "hygiene", "boundaries".`,
+      `${PREFIX}"turbo options" must be an object with only the keys "root", "packages", "prefix", "delegate", "exemptTasks", "requireEmptyOutputs", "fixFlags", "requireInputs", "requireMatchingInputs", "requireWriterOutputs", "writerTasks", "requireTurboInvocation", "bareScripts", "toolConfigs", "taskGraph", "hygiene", "boundaries".`,
     );
     expect(() => readTurboOptions({ taskGraph: [{ task: 'a', extra: 1 }] })).toThrow(`${PREFIX}"taskGraph entry" must be an object with only the keys "task", "dependsOn".`);
     expect(() => readTurboOptions({ hygiene: { nope: 1 } })).toThrow(`${PREFIX}"hygiene" must be an object with only the keys "schemaHosts", "requireCiPassThrough", "aggregateTask".`);
@@ -158,6 +158,12 @@ describe('resolveTurboOptions', () => {
       exemptTasks: new Set(),
       requireEmptyOutputs: false,
       fixFlags: ['--fix', '--write'],
+      requireInputs: false,
+      requireMatchingInputs: false,
+      requireWriterOutputs: false,
+      writerTasks: new Set(),
+      requireTurboInvocation: false,
+      bareScripts: new Set(),
       toolConfigs: new Map([
         ['eslint', ['eslint.config.*']],
         ['tsc', ['tsconfig*.json']],
@@ -183,6 +189,12 @@ describe('resolveTurboOptions', () => {
       exemptTasks: ['x', 'y'],
       requireEmptyOutputs: true,
       fixFlags: ['--apply'],
+      requireInputs: true,
+      requireMatchingInputs: true,
+      requireWriterOutputs: true,
+      writerTasks: { generate: 'r' },
+      requireTurboInvocation: true,
+      bareScripts: { commitlint: 'r' },
       toolConfigs: { eslint: ['.eslintrc.*'] },
       taskGraph,
       hygiene: { schemaHosts: ['turborepo.dev'], requireCiPassThrough: true, aggregateTask },
@@ -196,6 +208,12 @@ describe('resolveTurboOptions', () => {
       exemptTasks: new Set(['x', 'y']),
       requireEmptyOutputs: true,
       fixFlags: ['--apply'],
+      requireInputs: true,
+      requireMatchingInputs: true,
+      requireWriterOutputs: true,
+      writerTasks: new Set(['generate']),
+      requireTurboInvocation: true,
+      bareScripts: new Set(['commitlint']),
       toolConfigs: new Map([
         ['eslint', ['.eslintrc.*']],
         ['tsc', ['tsconfig*.json']],
@@ -263,7 +281,7 @@ describe('the inputs, outputs and invocation options', () => {
     const verifyWith = (options: unknown) =>
       new Linter().verify('', [{ plugins: { t: { rules: { r: { meta: { schema: [turboOptionsSchema] }, create: () => ({}) } } } }, rules: { 't/r': ['error', options] } }]);
     expect(verifyWith({ requireInputs: true, writerTasks: { generate: 'reason' } })).toEqual([]);
-    expect(verifyWith({ requireInputs: 'yes' })).toHaveLength(1);
-    expect(verifyWith({ bareScripts: { commitlint: 1 } })).toHaveLength(1);
+    expect(() => verifyWith({ requireInputs: 'yes' })).toThrow(/should be boolean/u);
+    expect(() => verifyWith({ bareScripts: { commitlint: 1 } })).toThrow(/should be string/u);
   });
 });
