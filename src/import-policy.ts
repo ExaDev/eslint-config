@@ -12,7 +12,7 @@ export function buildImportPolicyConfig(policies: readonly ImportPolicy[]): Conf
 }
 
 /**
- * Wires `exadev/import-policy` from a list of `ImportPolicy` objects, returning ESLint core's own `Config[]` so the result spreads directly into `defineConfig(...)` (`...importPolicyConfig(policies)`). Throws at call time for a malformed policy, including an exception edge that could never apply. See the README's "Import policy" section.
+ * Wires `exadev/import-policy` from a list of `ImportPolicy` objects, returning ESLint core's own `Config[]` so the result spreads directly into `defineConfig(...)` (`...importPolicyConfig(policies)`). Throws at call time for a malformed policy, including an exception edge that could never apply. See the docs/import-policy.md's "Import policy" section.
  */
 export function importPolicyConfig(policies: readonly ImportPolicy[]): PublicConfigArray {
   return toPublicConfigArray(buildImportPolicyConfig(policies));

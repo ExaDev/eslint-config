@@ -108,7 +108,7 @@ ruleTester.run('prefer-doc-comment', rule, {
     'class C {\n  // first line\n  // second line\n  m() {}\n}',
     // A public method of a class EXPRESSION assigned to an exported const, not a class DECLARATION: this rule's own enumerated target list never names a class expression, so it is never reported here either.
     'export const C = class {\n  // first line\n  // second line\n  m() {}\n};',
-    // An exported `let` (not `const`) whose init IS an arrow function: this rule's own scope, both in its header comment and the README, is deliberately "an exported const declaration", never `let`/`var`, so this is never reported, however substantial its leading comment.
+    // An exported `let` (not `const`) whose init IS an arrow function: this rule's own scope, both in its header comment and docs/rules.md, is deliberately "an exported const declaration", never `let`/`var`, so this is never reported, however substantial its leading comment.
     '// first line\n// second line\nexport let notConst = (): number => 1;',
     // The identical shape with `var` in place of `let`: the same restriction applies regardless of which non-`const` keyword is used.
     '// first line\n// second line\nexport var alsoNotConst = (): number => 1;',
@@ -158,7 +158,7 @@ ruleTester.run('prefer-doc-comment', rule, {
     '/* global\n  foo,\n  bar\n*/\nexport function f() {}',
     // A `#region` editor folding marker at the TOP of the run, with only a single SHORT prose line adjacent below it, directly above the export: the segment after the LAST (here, only) directive is what gets judged, and that one short line alone is not substantial, so nothing is reported.
     '// #region helpers\n// Trivial.\nexport function f() {}',
-    // An `export` inside a non-exported `namespace`: `hidden`'s own immediate parent is a genuine ExportNamedDeclaration, exactly like a real top-level export, but that wrapper sits inside `Internal`'s own TSModuleBlock, and `Internal` itself is never exported, so isAtPublicSurface's own recursive check must still say no. Never reported, regardless of its own substantial two-line comment: a non-exported declaration is never reported, matching the README's own promise.
+    // An `export` inside a non-exported `namespace`: `hidden`'s own immediate parent is a genuine ExportNamedDeclaration, exactly like a real top-level export, but that wrapper sits inside `Internal`'s own TSModuleBlock, and `Internal` itself is never exported, so isAtPublicSurface's own recursive check must still say no. Never reported, regardless of its own substantial two-line comment: a non-exported declaration is never reported, matching docs/rules.md's own promise.
     'namespace Internal {\n  // first line of a substantial comment\n  // second line of a substantial comment\n  export function hidden() {}\n}',
     // A `declare global { ... }` augmentation: there is no such syntax as `export declare global`, so the augmentation's own TSModuleDeclaration is never itself wrapped in an export, the identical reason the non-exported `namespace` case just above is never reported either. Proven with the same `export` shape inside it, not merely relying on the absence of one: even an inline `export` inside the augmentation's own block is still never treated as reaching the module's public surface.
     'declare global {\n  // first line of a substantial comment\n  // second line of a substantial comment\n  export interface Hidden {}\n}',

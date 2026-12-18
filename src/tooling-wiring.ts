@@ -264,7 +264,7 @@ export function buildToolingWiringConfig(options: ToolingWiringConfigOptions = {
 }
 
 /**
- * Wires the tooling preset, returning ESLint core's own `Config[]` so the result spreads directly into `defineConfig(...)`. Throws at call time for a malformed option, and for a package.json section without the optional peer `@eslint/json`. See the README's "Tooling wiring" section.
+ * Wires the tooling preset, returning ESLint core's own `Config[]` so the result spreads directly into `defineConfig(...)`. Throws at call time for a malformed option, and for a package.json section without the optional peer `@eslint/json`. See the docs/tooling-wiring.md's "Tooling wiring" section.
  */
 export function toolingWiringConfig(options: ToolingWiringOptions = {}): PublicConfigArray {
   return toPublicConfigArray(buildToolingWiringConfig(options));

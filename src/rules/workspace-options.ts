@@ -1,4 +1,4 @@
-// The one options shape shared by all three workspace-architecture rules (no-uphill-dependency, no-dependency-cycle, package-name-mirrors-path), so a consumer configures the workspace once and passes the identical object to each rule (or once to workspaceArchitectureConfig(), which wires all three). See the package README's own workspace architecture section for the option-by-option reasoning; this file is the schema and the runtime reader, not the policy.
+// The one options shape shared by all three workspace-architecture rules (no-uphill-dependency, no-dependency-cycle, package-name-mirrors-path), so a consumer configures the workspace once and passes the identical object to each rule (or once to workspaceArchitectureConfig(), which wires all three). See the package's docs/workspace-architecture.md for the option-by-option reasoning; this file is the schema and the runtime reader, not the policy.
 
 import { assertIsError, regExpConstructorContext } from './workspace-errors';
 import { isRecord } from '../is-record';
@@ -161,7 +161,7 @@ export const workspaceArchitectureOptionsSchema = {
  * Exported so a test can assert the EXACT message (not a loose substring pattern that a genuinely different, accidental crash elsewhere in this function could also satisfy, an unrelated "Cannot read properties of null" TypeError included, since both happen to mention a property named "groups").
  */
 export const MISCONFIGURATION_MESSAGE =
-  'exadev workspace architecture rules require options: { groups: [{ name }, ...], ... }. See the @exadev/eslint-config README\'s "Workspace architecture" section.';
+  'exadev workspace architecture rules require options: { groups: [{ name }, ...], ... }. See the "Workspace architecture" page of the @exadev/eslint-config docs (docs/workspace-architecture.md).';
 
 function fail(): never {
   throw new Error(MISCONFIGURATION_MESSAGE);

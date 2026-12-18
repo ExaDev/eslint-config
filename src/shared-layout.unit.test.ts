@@ -5,7 +5,7 @@ import { type LayoutConfig, layoutSection, loadSection } from '@exadev/config';
 import { afterEach, describe, expect, expectTypeOf, it } from 'vitest';
 import { exadevConfig, type WorkspaceArchitectureOptions } from './index';
 
-// The recipe in README.md ("Reading the shared layout from @exadev/config") hands the `value` of the result `loadSection(layoutSection)` returns to `exadevConfig({ workspaceArchitecture })`. @exadev/config is a devDependency here, never a dependency: this file is the only place the two packages meet, so a change on either side that breaks the route fails here.
+// The recipe in docs/workspace-architecture.md ("Reading the shared layout from @exadev/config") hands the `value` of the result `loadSection(layoutSection)` returns to `exadevConfig({ workspaceArchitecture })`. @exadev/config is a devDependency here, never a dependency: this file is the only place the two packages meet, so a change on either side that breaks the route fails here.
 
 const LAYOUT_FILE = `export default {
   layout: {
