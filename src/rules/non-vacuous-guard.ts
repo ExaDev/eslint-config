@@ -220,7 +220,7 @@ export function runsUnconditionally(node: TSESTree.Node): boolean {
 }
 
 /**
- * Requires a source-scanning guard test file to show that it can fail: an unconditional lower bound on what it discovered, an assertion that its pattern flags an input it must, and one that it leaves alone an input it must not. Without them a scan that finds no files, or a pattern that matches nothing, passes every assertion while checking nothing, and no skip, focus or assertion-count rule notices. The recognition is syntactic and deliberately narrow, so a guard states each of the three in a form the README lists; it does not prove the checked pattern is the one the scan uses. Unscoped by design: which files are guards is a per-repository decision, wired through the `testHygiene` option of `exadevConfig`.
+ * Requires a source-scanning guard test file to show that it can fail: an unconditional lower bound on what it discovered, an assertion that its pattern flags an input it must, and one that it leaves alone an input it must not. Without them a scan that finds no files, or a pattern that matches nothing, passes every assertion while checking nothing, and no skip, focus or assertion-count rule notices. The recognition is syntactic and deliberately narrow, so a guard states each of the three in a form docs/test-hygiene.md lists; it does not prove the checked pattern is the one the scan uses. Unscoped by design: which files are guards is a per-repository decision, wired through the `testHygiene` option of `exadevConfig`.
  */
 const nonVacuousGuard = createRule<[], MessageIds>({
   name: 'non-vacuous-guard',

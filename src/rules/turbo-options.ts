@@ -1,4 +1,4 @@
-// The one options shape shared by the turbo rules, so a consumer configures turbo once and passes the identical object to each rule (or once to turboConfig(), which wires them all). Every rule reads only the fields it needs and ignores the rest. Each field is validated here, at the option boundary, so a malformed entry fails loudly and names the option. The README's "Turbo" section carries the reasoning; this file is the schema and the runtime reader, not the policy.
+// The one options shape shared by the turbo rules, so a consumer configures turbo once and passes the identical object to each rule (or once to turboConfig(), which wires them all). Every rule reads only the fields it needs and ignores the rest. Each field is validated here, at the option boundary, so a malformed entry fails loudly and names the option. The docs/turbo.md's "Turbo" section carries the reasoning; this file is the schema and the runtime reader, not the policy.
 
 import { isRecord } from '../is-record';
 import { fileGlobsSchema, readFileGlobs } from './file-scope';

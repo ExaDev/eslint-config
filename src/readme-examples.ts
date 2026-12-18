@@ -47,7 +47,7 @@ export function buildViaTseslintPluginConfigsRecommended(): ReturnType<typeof ts
 }
 
 /**
- * README's "Optional features" section, the explicit-tier-selection pattern: `plugin.configs.react`/`.nextjs` read by name off the named `plugin` export, mirroring `plugin.configs.recommended`/`.barrel` above but for the optional React and Next.js rule blocks.
+ * docs/optional-features.md's "Optional features" section, the explicit-tier-selection pattern: `plugin.configs.react`/`.nextjs` read by name off the named `plugin` export, mirroring `plugin.configs.recommended`/`.barrel` above but for the optional React and Next.js rule blocks.
  */
 export function buildViaPluginConfigsReactAndNextjs(): DefinedConfig {
   return defineConfig(
@@ -67,7 +67,7 @@ export function buildViaPluginConfigsReactAndNextjs(): DefinedConfig {
 }
 
 /**
- * README's "Example: a group-ranked repo" workspace architecture section, spread straight into defineConfig() alongside exadevConfig() the way a consumer combining both would.
+ * docs/workspace-architecture.md's "Example: a group-ranked repo" workspace architecture section, spread straight into defineConfig() alongside exadevConfig() the way a consumer combining both would.
  */
 export function buildViaWorkspaceArchitecture(): DefinedConfig {
   return defineConfig(
@@ -86,7 +86,7 @@ export function buildViaWorkspaceArchitecture(): DefinedConfig {
 }
 
 /**
- * README's "Import policy" section: the three policy shapes (deny, confine, an exact exception edge) spread into defineConfig() alongside exadevConfig().
+ * docs/import-policy.md's "Import policy" section: the three policy shapes (deny, confine, an exact exception edge) spread into defineConfig() alongside exadevConfig().
  */
 export function buildViaImportPolicy(): DefinedConfig {
   return defineConfig(
@@ -111,7 +111,7 @@ export function buildViaImportPolicy(): DefinedConfig {
 }
 
 /**
- * README's "Optional React and Next.js support" section: allowing eslint-plugin-react in eslint-plugin-depend's ban-dependencies, which lints package.json under the json/json language exadevConfig() already sets for it.
+ * docs/optional-features.md's "Optional React and Next.js support" section: allowing eslint-plugin-react in eslint-plugin-depend's ban-dependencies, which lints package.json under the json/json language exadevConfig() already sets for it.
  */
 export function buildViaDependAllowsReact(): DefinedConfig {
   return defineConfig(...exadevConfig({ react: false, nextjs: false }), {
@@ -122,7 +122,7 @@ export function buildViaDependAllowsReact(): DefinedConfig {
 }
 
 /**
- * README's "Bans that dynamic import() bypasses" section: a test-double ban held over the static, dynamic and require forms, with computed specifiers reported.
+ * docs/import-policy.md's "Bans that dynamic import() bypasses" section: a test-double ban held over the static, dynamic and require forms, with computed specifiers reported.
  */
 export function buildViaDynamicImportBan(): DefinedConfig {
   return defineConfig(
@@ -139,7 +139,7 @@ export function buildViaDynamicImportBan(): DefinedConfig {
 }
 
 /**
- * README's "Pure modules" section: the standalone form, spread into defineConfig() alongside exadevConfig().
+ * docs/pure-modules.md's "Pure modules" section: the standalone form, spread into defineConfig() alongside exadevConfig().
  */
 export function buildViaPureModules(): DefinedConfig {
   return defineConfig(
@@ -149,14 +149,14 @@ export function buildViaPureModules(): DefinedConfig {
 }
 
 /**
- * README's "Pure modules" section: the same option passed through exadevConfig().
+ * docs/pure-modules.md's "Pure modules" section: the same option passed through exadevConfig().
  */
 export function buildViaPureModulesOption(): DefinedConfig {
   return defineConfig(exadevConfig({ react: false, nextjs: false, pureModules: { files: ['src/core/**'] } }));
 }
 
 /**
- * README's "A complexity ceiling for logic-free modules" section: a files-scoped block after the shared config.
+ * docs/pure-modules.md's "A complexity ceiling for logic-free modules" section: a files-scoped block after the shared config.
  */
 export function buildViaScopedComplexity(): DefinedConfig {
   return defineConfig(...exadevConfig({ react: false, nextjs: false }), {
@@ -166,7 +166,7 @@ export function buildViaScopedComplexity(): DefinedConfig {
 }
 
 /**
- * README's "Guard and conformance test hygiene" section: every option, through exadevConfig().
+ * docs/test-hygiene.md's "Guard and conformance test hygiene" section: every option, through exadevConfig().
  */
 export function buildViaTestHygiene(): DefinedConfig {
   return defineConfig(
@@ -185,7 +185,7 @@ export function buildViaTestHygiene(): DefinedConfig {
 }
 
 /**
- * README's "Robustness rules" section: a `files`-scoped override after the shared config for a loop that is sequential by design, the only way to exempt a file since `noInlineConfig` forbids a disable comment.
+ * docs/default-config.md's "Robustness rules" section: a `files`-scoped override after the shared config for a loop that is sequential by design, the only way to exempt a file since `noInlineConfig` forbids a disable comment.
  */
 export function buildViaSequentialAwaitOverride(): DefinedConfig {
   return defineConfig(...exadevConfig({ react: false, nextjs: false }), {
@@ -195,7 +195,7 @@ export function buildViaSequentialAwaitOverride(): DefinedConfig {
 }
 
 /**
- * README's "Defensive fallbacks" section: the opt-in rule with a reasoned `allow` entry, in a block after the shared config.
+ * docs/code-rules.md's "Defensive fallbacks" section: the opt-in rule with a reasoned `allow` entry, in a block after the shared config.
  */
 export function buildViaDefensiveFallbackAllow(): DefinedConfig {
   return defineConfig(...exadevConfig({ react: false, nextjs: false }), {
@@ -211,7 +211,7 @@ export function buildViaDefensiveFallbackAllow(): DefinedConfig {
 }
 
 /**
- * README's "Agent skills and plugin marketplaces" section: the standalone form with its own globs, spread into defineConfig() alongside exadevConfig() with its own agentSkills turned off, since in a repository with a skills layout it would otherwise add the default-glob blocks that the standalone one's exclusions cannot undo.
+ * docs/markdown-and-skills.md's "Agent skills and plugin marketplaces" section: the standalone form with its own globs, spread into defineConfig() alongside exadevConfig() with its own agentSkills turned off, since in a repository with a skills layout it would otherwise add the default-glob blocks that the standalone one's exclusions cannot undo.
  */
 export function buildViaAgentSkills(): DefinedConfig {
   return defineConfig(
@@ -224,7 +224,7 @@ export function buildViaAgentSkills(): DefinedConfig {
 }
 
 /**
- * README's "Agent skills and plugin marketplaces" section: the same object passed through exadevConfig().
+ * docs/markdown-and-skills.md's "Agent skills and plugin marketplaces" section: the same object passed through exadevConfig().
  */
 export function buildViaAgentSkillsOption(): DefinedConfig {
   return defineConfig(

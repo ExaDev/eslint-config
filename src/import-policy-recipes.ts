@@ -3,7 +3,7 @@ import { importPolicyConfig } from './index';
 
 type DefinedConfig = ReturnType<typeof defineConfig>;
 
-/* The recipes in README.md's "Import-policy recipes" section, each written exactly as the README shows it after `...exadevConfig()`. Like readme-examples.ts, nothing here is bundled (only src/index.ts is), and tsc typechecks every recipe; import-policy-recipes.unit.test.ts lints code through each one with ESLint, so a recipe that stops reporting what the README says it reports fails a test. Each recipe is a function, so a recipe whose config throws fails its own test rather than the whole file's import. */
+/* The recipes in docs/import-policy.md's "Import-policy recipes" section, each written exactly as the README shows it after `...exadevConfig()`. Like readme-examples.ts, nothing here is bundled (only src/index.ts is), and tsc typechecks every recipe; import-policy-recipes.unit.test.ts lints code through each one with ESLint, so a recipe that stops reporting what the README says it reports fails a test. Each recipe is a function, so a recipe whose config throws fails its own test rather than the whole file's import. */
 
 /**
  * A no-restricted-syntax entry: an esquery selector and the message reported where it matches.
@@ -59,7 +59,7 @@ export const inlineRoleChecks: readonly RestrictedSyntax[] = [
 ];
 
 /**
- * README "A vendor SDK behind its adapter": the SDK confined to its adapter directory, and both kept out of deterministic workflow code.
+ * docs/import-policy.md "A vendor SDK behind its adapter": the SDK confined to its adapter directory, and both kept out of deterministic workflow code.
  */
 export function buildVendorSdkRecipe(): DefinedConfig {
   return defineConfig(
@@ -84,7 +84,7 @@ export function buildVendorSdkRecipe(): DefinedConfig {
 }
 
 /**
- * README "Test doubles, fixtures and conformance kits stay out of shipped code": one deny list over every shipped file, with computed specifiers reported.
+ * docs/import-policy.md "Test doubles, fixtures and conformance kits stay out of shipped code": one deny list over every shipped file, with computed specifiers reported.
  */
 export function buildTestOnlyModulesRecipe(): DefinedConfig {
   return defineConfig(
@@ -105,7 +105,7 @@ export function buildTestOnlyModulesRecipe(): DefinedConfig {
 }
 
 /**
- * README "Handlers built only from the authenticated procedure": an allow list of names from the procedures module, the RPC server package kept out of routers, and one exact exception.
+ * docs/import-policy.md "Handlers built only from the authenticated procedure": an allow list of names from the procedures module, the RPC server package kept out of routers, and one exact exception.
  */
 export function buildAuthenticatedHandlersRecipe(): DefinedConfig {
   return defineConfig(
@@ -128,7 +128,7 @@ export function buildAuthenticatedHandlersRecipe(): DefinedConfig {
 }
 
 /**
- * README "Model constructors in one module": the constructors banned by name everywhere but the module that builds the models.
+ * docs/import-policy.md "Model constructors in one module": the constructors banned by name everywhere but the module that builds the models.
  */
 export function buildModelConstructorsRecipe(): DefinedConfig {
   return defineConfig(
@@ -143,7 +143,7 @@ export function buildModelConstructorsRecipe(): DefinedConfig {
 }
 
 /**
- * README "Syntax bans scoped to a set of files": one `no-restricted-syntax` block per set of files, each restating the entries of every broader block that also selects its files, because a later block replaces an earlier block's list.
+ * docs/import-policy.md "Syntax bans scoped to a set of files": one `no-restricted-syntax` block per set of files, each restating the entries of every broader block that also selects its files, because a later block replaces an earlier block's list.
  */
 export function buildScopedSyntaxRecipe(): DefinedConfig {
   return defineConfig(

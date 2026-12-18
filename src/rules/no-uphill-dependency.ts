@@ -28,7 +28,7 @@ export type NoUphillDependencyRuleDefinition = JSONRuleDefinition<{
 const STALE_MESSAGE_IDS = { undeclared: 'allowUndeclared', unneeded: 'allowUnneeded' } as const satisfies Record<StaleAllowedEdge['kind'], NoUphillDependencyMessageIds>;
 
 /**
- * Enforces the configured workspace's own rank, rank-skip, slice and group-isolation boundaries on every `package.json`'s declared dependencies (see workspace-checks.ts's checkDependencies for the exact rules, and the package README's "Workspace architecture" section for the option shape). A factory, not a plain object, so a test can inject a stubbed LoadWorkspaceGraphFn returning a fabricated graph directly, exercising this rule's own reporting logic (which violation, which message, which location) with zero real filesystem I/O, the same "injectable in tests, defaulted in production" shape createBarrelPolicyRule already establishes.
+ * Enforces the configured workspace's own rank, rank-skip, slice and group-isolation boundaries on every `package.json`'s declared dependencies (see workspace-checks.ts's checkDependencies for the exact rules, and the package docs/workspace-architecture.md's "Workspace architecture" section for the option shape). A factory, not a plain object, so a test can inject a stubbed LoadWorkspaceGraphFn returning a fabricated graph directly, exercising this rule's own reporting logic (which violation, which message, which location) with zero real filesystem I/O, the same "injectable in tests, defaulted in production" shape createBarrelPolicyRule already establishes.
  */
 export function createNoUphillDependencyRule(deps: WorkspaceRuleDeps = {}): NoUphillDependencyRuleDefinition {
   const { loadGraph = loadWorkspaceGraph, fs = realWorkspaceFs } = deps;
