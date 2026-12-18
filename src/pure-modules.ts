@@ -37,7 +37,7 @@ export function buildPureModulesConfig(options: PureModulesOptions): ConfigArray
 }
 
 /**
- * Wires the pure-module bans onto `files`, returning ESLint core's own `Config[]` so the result spreads directly into `defineConfig(...)` (`...pureModulesConfig({ files: ['src/core/**'] })`). Throws at call time for a malformed option, including an `allowImports` entry that selects no banned module. See the README's "Pure modules" section.
+ * Wires the pure-module bans onto `files`, returning ESLint core's own `Config[]` so the result spreads directly into `defineConfig(...)` (`...pureModulesConfig({ files: ['src/core/**'] })`). Throws at call time for a malformed option, including an `allowImports` entry that selects no banned module. See the docs/pure-modules.md's "Pure modules" section.
  */
 export function pureModulesConfig(options: PureModulesOptions): PublicConfigArray {
   return toPublicConfigArray(buildPureModulesConfig(options));

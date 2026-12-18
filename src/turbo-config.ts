@@ -60,7 +60,7 @@ export function buildTurboConfig(options: TurboConfigOptions = {}): ConfigArrayV
 }
 
 /**
- * Wires the turbo rules from one `TurboOptions` object, returning ESLint core's own `Config[]` so the result spreads directly into `defineConfig(...)` (`...turboConfig(options)`) alongside a consumer's own configuration. See `buildTurboConfig` for which rules go onto which files. The options are optional: every default is the convention the README describes.
+ * Wires the turbo rules from one `TurboOptions` object, returning ESLint core's own `Config[]` so the result spreads directly into `defineConfig(...)` (`...turboConfig(options)`) alongside a consumer's own configuration. See `buildTurboConfig` for which rules go onto which files. The options are optional: every default is the convention docs/turbo.md describes.
  *
  * Retyped at the same public boundary `workspaceArchitectureConfig` is, through `toPublicConfigArray`. Its parameter is `TurboOptions` rather than `TurboConfigOptions`, which keeps the `requireFn` test seam out of the published declarations.
  */

@@ -83,7 +83,7 @@ export function buildMarkdownHeadingsConfig(options: MarkdownHeadingsOptions): C
 }
 
 /**
- * Requires the Markdown files `files` selects to contain each heading, returning ESLint core's own `Config[]` so the result spreads directly into `defineConfig(...)`. Throws at call time for a malformed option or when `@eslint/markdown` is not installed. See the README's "Required Markdown headings" section.
+ * Requires the Markdown files `files` selects to contain each heading, returning ESLint core's own `Config[]` so the result spreads directly into `defineConfig(...)`. Throws at call time for a malformed option or when `@eslint/markdown` is not installed. See the docs/markdown-and-skills.md's "Required Markdown headings" section.
  */
 export function markdownHeadingsConfig(options: MarkdownHeadingsOptions): PublicConfigArray {
   return toPublicConfigArray(buildMarkdownHeadingsConfig(options));

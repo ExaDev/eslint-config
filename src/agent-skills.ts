@@ -126,7 +126,7 @@ export function buildAgentSkillsConfig(setting: boolean | AgentSkillsOptions | u
 }
 
 /**
- * Lints agent SKILL.md files and Claude Code plugin manifests, returning ESLint core's own `Config[]` so the result spreads directly into `defineConfig(...)`. Always on: it throws at call time for a malformed option or when `@eslint/markdown` or `@eslint/json` is not installed. See the README's "Agent skills and plugin marketplaces" section.
+ * Lints agent SKILL.md files and Claude Code plugin manifests, returning ESLint core's own `Config[]` so the result spreads directly into `defineConfig(...)`. Always on: it throws at call time for a malformed option or when `@eslint/markdown` or `@eslint/json` is not installed. See the docs/markdown-and-skills.md's "Agent skills and plugin marketplaces" section.
  */
 export function agentSkillsConfig(options: AgentSkillsOptions = {}): PublicConfigArray {
   return toPublicConfigArray(buildAgentSkillsConfig(options));

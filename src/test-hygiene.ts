@@ -130,7 +130,7 @@ export function buildTestHygieneConfig(options: TestHygieneOptions = {}): Config
 }
 
 /**
- * Wires guard and conformance test hygiene, returning ESLint core's own `Config[]` so the result spreads directly into `defineConfig(...)` (`...testHygieneConfig()`). Throws at call time for a malformed option or a missing plugin. See the README's "Guard and conformance test hygiene" section.
+ * Wires guard and conformance test hygiene, returning ESLint core's own `Config[]` so the result spreads directly into `defineConfig(...)` (`...testHygieneConfig()`). Throws at call time for a malformed option or a missing plugin. See the docs/test-hygiene.md's "Guard and conformance test hygiene" section.
  */
 export function testHygieneConfig(options: TestHygieneOptions = {}): PublicConfigArray {
   return toPublicConfigArray(buildTestHygieneConfig(options));
