@@ -1,5 +1,0 @@
-# actionlint configuration, passed to the Actionlint job in ci.yml with -config-file. See https://github.com/rhysd/actionlint/blob/v1.7.12/docs/config.md.
-self-hosted-runner:
-  # Every runner label a job here can name that GitHub does not host: ExaDev's own fleet (the label determine-runner.yml runs on and resolves to). actionlint reports any label missing from this list as unknown.
-  labels:
-    - exadev-runners
