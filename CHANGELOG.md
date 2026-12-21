@@ -1,3 +1,16 @@
+## [4.1.2](https://github.com/ExaDev/eslint-config/compare/v4.1.1...v4.1.2) (2026-12-21)
+
+
+### Documentation
+
+* point the type and recipe comments at the split docs pages ([b9f96db](https://github.com/ExaDev/eslint-config/commit/b9f96db437e4a482014c7f9c16c56d480aa35152))
+* split the README into pages under docs ([e9c7967](https://github.com/ExaDev/eslint-config/commit/e9c79672d8e84c5eb903f9cc1ea182811657fbe8)), closes [#167](https://github.com/ExaDev/eslint-config/issues/167)
+
+
+### Continuous Integration
+
+* run on GitHub-hosted runners instead of the self-hosted fleet ([5a49c13](https://github.com/ExaDev/eslint-config/commit/5a49c1391b194f958dbd2ce2cdf79b1482c6d3d5))
+
 ## [4.1.1](https://github.com/ExaDev/eslint-config/compare/v4.1.0...v4.1.1) (2026-12-21)
 
 
