@@ -1,3 +1,11 @@
+## [4.1.1](https://github.com/ExaDev/eslint-config/compare/v4.1.0...v4.1.1) (2026-12-21)
+
+
+### Continuous Integration
+
+* run on the self-hosted fleet instead of Blacksmith ([fc58c76](https://github.com/ExaDev/eslint-config/commit/fc58c765062d9feeb1481c1ac9cadc4897235054))
+* run the mutation job on the resolved fleet runner ([da27d97](https://github.com/ExaDev/eslint-config/commit/da27d97652c627a06aad52c9a686cec04b4337bb))
+
 # [4.1.0](https://github.com/ExaDev/eslint-config/compare/v4.0.0...v4.1.0) (2026-12-17)
 
 
