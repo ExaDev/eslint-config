@@ -3,7 +3,7 @@ import { importPolicyConfig } from './index';
 
 type DefinedConfig = ReturnType<typeof defineConfig>;
 
-/* The recipes in docs/import-policy.md's "Import-policy recipes" section, each written exactly as the README shows it after `...exadevConfig()`. Like readme-examples.ts, nothing here is bundled (only src/index.ts is), and tsc typechecks every recipe; import-policy-recipes.unit.test.ts lints code through each one with ESLint, so a recipe that stops reporting what the README says it reports fails a test. Each recipe is a function, so a recipe whose config throws fails its own test rather than the whole file's import. */
+/* The recipes in docs/import-policy.md's "Import-policy recipes" section, each written exactly as docs/import-policy.md shows it after `...exadevConfig()`. Like readme-examples.ts, nothing here is bundled (only src/index.ts is), and tsc typechecks every recipe; import-policy-recipes.unit.test.ts lints code through each one with ESLint, so a recipe that stops reporting what docs/import-policy.md says it reports fails a test. Each recipe is a function, so a recipe whose config throws fails its own test rather than the whole file's import. */
 
 /**
  * A no-restricted-syntax entry: an esquery selector and the message reported where it matches.
