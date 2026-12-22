@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkScripts, missingRequiredFiles } from './workspace-requirements';
+import { checkScriptRequirements, checkScripts, missingRequiredFiles } from './workspace-requirements';
 import type { WorkspaceFs } from './workspace-fs';
 
 function treeFs(tree: Record<string, readonly string[]>): WorkspaceFs {
@@ -126,5 +126,26 @@ describe('checkScripts', () => {
 
   it('checks a string requirement for presence only', () => {
     expect(checkScripts(scripts({ s: 'anything' }), featuresOnly(['s']), target).problems).toEqual([]);
+  });
+});
+
+describe('checkScriptRequirements with a script that delegates to a turbo task', () => {
+  const wanted = [{ name: 'knip', includes: ['knip'] }];
+  const check = (scripts: Readonly<Record<string, string>>) => checkScriptRequirements(new Map(Object.entries(scripts)), wanted).problems.map((problem) => problem.kind);
+
+  it.each(['turbo run _knip', 'turbo _knip', 'turbo run _knip --force'])('counts what the delegated script of "%s" runs', (command) => {
+    expect(check({ knip: command, _knip: 'knip --production' })).toEqual([]);
+  });
+
+  it('reports a delegated script that does not run the tool', () => {
+    expect(check({ knip: 'turbo run _knip', _knip: 'echo skip' })).toEqual(['missingFlag']);
+  });
+
+  it('reports a delegation to a task the package has no script for', () => {
+    expect(check({ knip: 'turbo run _knip' })).toEqual(['missingFlag']);
+  });
+
+  it('does not follow a command that does more than delegate', () => {
+    expect(check({ knip: 'echo skip && turbo run _knip', _knip: 'knip' })).toEqual(['missingFlag']);
   });
 });

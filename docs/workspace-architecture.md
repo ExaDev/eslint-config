@@ -137,7 +137,7 @@ devOnly: ['-testkit$', { group: 'test' }],
 - `includes`: each entry must appear in the command.
 - `excludes`: no entry may appear in the command.
 
-`includes` and `excludes` compare tokens, not substrings. The command is split on whitespace, one layer of surrounding quotes is removed, and a `--flag=value` option is split so it equals `--flag value`. An entry matches when its tokens appear as a contiguous run anywhere in the command, so `--max-warnings 0` is found in a chained command and in `--max-warnings=0`, while `--passWithNoTests` never matches `--passWithNoTestsFoo`. Shell operators are ordinary tokens and are not interpreted.
+`includes` and `excludes` compare tokens, not substrings. The command is split on whitespace, one layer of surrounding quotes is removed, and a `--flag=value` option is split so it equals `--flag value`. An entry matches when its tokens appear as a contiguous run anywhere in the command, so `--max-warnings 0` is found in a chained command and in `--max-warnings=0`, while `--passWithNoTests` never matches `--passWithNoTestsFoo`. Shell operators are ordinary tokens and are not interpreted. When a command only hands a task to turbo (`turbo run _knip`, with any flags), `includes` and `excludes` also read the script of that name (`_knip`), so a repository that follows the [turbo script convention](./turbo.md#turbo) satisfies them. `equals` compares the command as written.
 
 ```ts
 requiredScripts: [

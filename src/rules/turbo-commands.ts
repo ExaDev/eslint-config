@@ -23,6 +23,17 @@ export function delegatesTo(command: string, input: Readonly<{ delegate: TurboDe
   );
 }
 
+/**
+ * The task `command` hands to turbo, when that is all it does (see `delegatesTo`): `_knip` for `turbo run _knip` or `turbo _knip --force`. Undefined for any other command.
+ */
+export function delegatedTask(command: string): string | undefined {
+  const tokens = tokenizeCommand(command);
+  const delegate: TurboDelegate = tokens[1] === 'run' ? 'turbo run' : 'turbo';
+  const task = tokens[delegate === 'turbo run' ? 2 : 1];
+
+  return task !== undefined && delegatesTo(command, { delegate, task }) ? task : undefined;
+}
+
 // The final path segment of a token, so `pnpm exec ./node_modules/.bin/turbo` and `turbo` both name the turbo binary.
 function isTurboBinary(token: string): boolean {
   return token.slice(token.lastIndexOf('/') + 1) === 'turbo';
