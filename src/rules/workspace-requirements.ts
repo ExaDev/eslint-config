@@ -1,4 +1,5 @@
 import { containsTokenRun, tokenizeCommand } from './command-tokens';
+import { delegatedTask } from './turbo-commands';
 import type { RequiredFiles, RequiredScripts, ScriptContent, ScriptRequirement } from './workspace-constraint-options';
 import type { WorkspaceFs } from './workspace-fs';
 import { anyPathMatchesGlob } from './workspace-glob';
@@ -42,21 +43,29 @@ function asContent(requirement: string | ScriptContent): ScriptContent {
 }
 
 // The problems for one flag list: with `kind` 'missingFlag' a flag absent from the command is a problem, with 'forbiddenFlag' a flag present in it is.
-function flagProblems(input: Readonly<{ kind: 'missingFlag' | 'forbiddenFlag'; flags: readonly string[] | undefined; tokens: readonly string[]; script: string; actual: string }>): readonly ScriptProblem[] {
-  const { kind, flags, tokens, script, actual } = input;
+function flagProblems(input: Readonly<{ kind: 'missingFlag' | 'forbiddenFlag'; flags: readonly string[] | undefined; commands: readonly (readonly string[])[]; script: string; actual: string }>): readonly ScriptProblem[] {
+  const { kind, flags, commands, script, actual } = input;
   if (flags === undefined) return [];
 
-  return flags.filter((flag) => containsTokenRun(tokens, tokenizeCommand(flag)) === (kind === 'forbiddenFlag')).map((flag) => ({ script, kind, expected: flag, actual }));
+  return flags.filter((flag) => commands.some((tokens) => containsTokenRun(tokens, tokenizeCommand(flag))) === (kind === 'forbiddenFlag')).map((flag) => ({ script, kind, expected: flag, actual }));
 }
 
-function contentProblems(content: ScriptContent, actual: string): readonly ScriptProblem[] {
-  const tokens = tokenizeCommand(actual);
+// The commands a script's flags are looked for in: its own, and, when that only hands a turbo task over, the command of the script implementing the task.
+function ranCommands(command: string, scripts: ReadonlyMap<string, string | undefined>): readonly string[] {
+  const task = delegatedTask(command);
+  const implementation = task === undefined ? undefined : scripts.get(task);
+
+  return implementation === undefined ? [command] : [command, implementation];
+}
+
+function contentProblems(content: ScriptContent, actual: string, ran: readonly string[]): readonly ScriptProblem[] {
+  const commands = ran.map(tokenizeCommand);
   const { name: script, equals } = content;
 
   return [
     ...(equals !== undefined && equals !== actual ? [{ script, kind: 'notEqual' as const, expected: equals, actual }] : []),
-    ...flagProblems({ kind: 'missingFlag', flags: content.includes, tokens, script, actual }),
-    ...flagProblems({ kind: 'forbiddenFlag', flags: content.excludes, tokens, script, actual }),
+    ...flagProblems({ kind: 'missingFlag', flags: content.includes, commands, script, actual }),
+    ...flagProblems({ kind: 'forbiddenFlag', flags: content.excludes, commands, script, actual }),
   ];
 }
 
@@ -72,7 +81,8 @@ export function checkScriptRequirements(scripts: ReadonlyMap<string, string | un
       missing.add(content.name);
       continue;
     }
-    problems.push(...contentProblems(content, scripts.get(content.name) ?? ''));
+    const actual = scripts.get(content.name) ?? '';
+    problems.push(...contentProblems(content, actual, ranCommands(actual, scripts)));
   }
 
   return { missing: [...missing], problems };
