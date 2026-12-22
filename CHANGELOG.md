@@ -1,3 +1,10 @@
+## [4.1.3](https://github.com/ExaDev/eslint-config/compare/v4.1.2...v4.1.3) (2026-12-22)
+
+
+### Bug Fixes
+
+* read the delegated turbo script when checking a script's flags ([8eafe29](https://github.com/ExaDev/eslint-config/commit/8eafe29fb0ab4d45b13d63442becb363846c68de)), closes [#110](https://github.com/ExaDev/eslint-config/issues/110)
+
 ## [4.1.2](https://github.com/ExaDev/eslint-config/compare/v4.1.1...v4.1.2) (2026-12-21)
 
 
