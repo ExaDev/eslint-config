@@ -1,3 +1,10 @@
+## [4.1.4](https://github.com/ExaDev/eslint-config/compare/v4.1.3...v4.1.4) (2026-12-23)
+
+
+### Build System
+
+* **deps:** bump minimatch from 11.0.9 to 11.0.10 ([ca33fa6](https://github.com/ExaDev/eslint-config/commit/ca33fa6819dad686716ece85c2c98f3886af6b72))
+
 ## [4.1.3](https://github.com/ExaDev/eslint-config/compare/v4.1.2...v4.1.3) (2026-12-22)
 
 
